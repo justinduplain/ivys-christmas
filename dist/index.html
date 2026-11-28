@@ -15,23 +15,34 @@
   <div class="progress"><label for="goal">Workshop basket <strong id="count">0 / 28</strong></label><progress id="goal" max="28" value="0"></progress></div>
 </header>
 <section class="kitchen" aria-label="Ivy’s kitchen">
-  <div class="scene"><img src="assets/ivy-kitchen.png" width="1672" height="941" alt="Ivy, a yarn snowman, stands in her cardboard kitchen with candy canes and ice cream on the counter."><span id="sparkle" aria-hidden="true">✦</span></div>
+  <div class="scene" id="scene" data-recipe="cocoa">
+    <img class="kitchen-backdrop" src="assets/ivy-across-the-counter.webp" width="1672" height="941" alt="Ivy faces you across the counter in her cardboard kitchen.">
+    <div class="recipe-card">
+      <h2 id="recipe-name">Marshmallow Cocoa</h2>
+      <p id="instruction">Pour milk into Ivy’s mug.</p>
+      <ol id="steps" aria-label="Recipe progress"></ol>
+    </div>
+    <div class="workbench">
+      <div id="tools" class="tools" role="group" aria-label="Ingredients and tools"></div>
+      <div id="station" class="station" aria-hidden="true">
+        <span id="dish"></span>
+        <div id="effects"></div>
+      </div>
+    </div>
+    <p id="counter-note" class="counter-note"></p>
+  </div>
   <nav aria-label="Recipes">
     <button class="recipe" data-recipe="cocoa" aria-pressed="true"><span aria-hidden="true">☕</span> Cocoa</button>
     <button class="recipe" data-recipe="candy" aria-pressed="false"><span aria-hidden="true">🍬</span> Candy Canes</button>
     <button class="recipe" data-recipe="ice" aria-pressed="false"><span aria-hidden="true">🍦</span> Ice Cream</button>
     <button class="recipe" data-recipe="cookies" aria-pressed="false"><span aria-hidden="true">🍪</span> Cookies</button>
   </nav>
-  <div class="prep">
-    <div><h2 id="recipe-name">Marshmallow Cocoa</h2><p id="instruction">Pour milk into Ivy’s mug.</p></div>
-    <div class="controls"><ol id="steps" aria-label="Recipe progress"></ol><button id="action">Pour milk</button></div>
-  </div>
 </section>
 <aside aria-label="Packed treats">
   <div><h2>Packed for the workshop</h2><p id="basket"></p></div>
   <button id="reset" class="quiet">Start over</button>
 </aside>
-<details class="orders" open>
+<details class="orders">
   <summary>Workshop order book <strong id="guest-count"></strong></summary>
   <ul id="orders"></ul>
 </details>
