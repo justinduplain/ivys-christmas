@@ -12,7 +12,7 @@
 <main>
 <header>
   <div><p class="location">Ivy’s Christmas</p><h1>Ivy’s Kitchen</h1></div>
-  <div class="progress"><label for="goal">Workshop basket <strong id="count">0 / 14</strong></label><progress id="goal" max="14" value="0"></progress></div>
+  <div class="progress"><label for="goal">Workshop basket <strong id="count">0 / 28</strong></label><progress id="goal" max="28" value="0"></progress></div>
 </header>
 <section class="kitchen" aria-label="Ivy’s kitchen">
   <div class="scene"><img src="assets/ivy-kitchen.png" width="1672" height="941" alt="Ivy, a yarn snowman, stands in her cardboard kitchen with candy canes and ice cream on the counter."><span id="sparkle" aria-hidden="true">✦</span></div>
@@ -31,6 +31,10 @@
   <div><h2>Packed for the workshop</h2><p id="basket"></p></div>
   <button id="reset" class="quiet">Start over</button>
 </aside>
+<details class="orders" open>
+  <summary>Workshop order book <strong id="guest-count"></strong></summary>
+  <ul id="orders"></ul>
+</details>
 <p id="announcement" role="status" class="sr-only"></p>
 </main>
 <dialog id="confirm-reset"><form method="dialog"><h2>Empty the basket?</h2><p>This clears your packed treats and recipe steps.</p><div class="dialog-actions"><button value="cancel" autofocus>Keep playing</button><button value="reset">Empty basket</button></div></form></dialog>

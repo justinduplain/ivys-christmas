@@ -17,6 +17,26 @@ const recipes = {
   },
 };
 
+const guests = [
+  ["Santa", "cocoa", "cookies"],
+  ["Mrs. Claus", "cookies", "candy"],
+  ["Tinsel", "cocoa", "candy"],
+  ["Gretel", "cookies", "ice"],
+  ["Peppermint Patty", "candy", "ice"],
+  ["Rudolph", "cocoa", "cookies"],
+  ["Dasher", "candy", "cookies"],
+  ["Dancer", "ice", "cocoa"],
+  ["Prancer", "cookies", "ice"],
+  ["Vixen", "candy", "cocoa"],
+  ["Comet", "ice", "candy"],
+  ["Cupid", "cookies", "ice"],
+  ["Donner", "cocoa", "candy"],
+  ["Blitzen", "ice", "cocoa"],
+];
+const required = Object.fromEntries(Object.keys(recipes).map(id => [
+  id, guests.filter(([, ...wishList]) => wishList.includes(id)).length,
+]));
+
 const storageKey = "ivys-christmas-kitchen-v1";
 const goal = document.querySelector("#goal");
 const action = document.querySelector("#action");
@@ -37,7 +57,7 @@ try {
       const step = saved.steps?.[id];
       const servings = saved.treats?.[id];
       if (Number.isInteger(step) && step >= 0 && step <= recipe.steps.length) state.steps[id] = step;
-      if (Number.isSafeInteger(servings) && servings >= 0) state.treats[id] = servings;
+      if (Number.isSafeInteger(servings) && servings >= 0) state.treats[id] = Math.min(servings, required[id]);
     }
   }
 } catch {
@@ -48,19 +68,47 @@ function totalServings() {
   return Object.values(state.treats).reduce((sum, count) => sum + count, 0);
 }
 
+function renderOrders() {
+  const remaining = { ...state.treats };
+  let ready = 0;
+  const cards = guests.map(([name, ...wishList]) => {
+    const card = document.createElement("li");
+    const heading = document.createElement("strong");
+    heading.textContent = name;
+    card.append(heading);
+    let complete = true;
+    for (const id of wishList) {
+      const packed = remaining[id] > 0;
+      if (packed) remaining[id] -= 1;
+      complete &&= packed;
+      const item = document.createElement("span");
+      item.textContent = `${packed ? "✓" : "○"} ${recipes[id].name}`;
+      item.setAttribute("aria-label", `${recipes[id].name}, ${packed ? "packed" : "still needed"}`);
+      card.append(item);
+    }
+    card.dataset.complete = String(complete);
+    if (complete) ready += 1;
+    return card;
+  });
+  document.querySelector("#orders").replaceChildren(...cards);
+  document.querySelector("#guest-count").textContent = `${ready} of ${guests.length} ready`;
+}
+
 function render(message = "") {
   const recipe = recipes[state.selected];
   const step = state.steps[state.selected];
   const nextStep = recipe.steps[step];
   const total = totalServings();
+  const filled = state.treats[state.selected] === required[state.selected];
   document.querySelector("#recipe-name").textContent = recipe.name;
-  document.querySelector("#instruction").textContent = nextStep?.[1] ?? "Your treat is ready for the workshop basket.";
-  action.textContent = nextStep?.[0] ?? "Pack 1 serving";
+  document.querySelector("#instruction").textContent = filled ? "Every request for this recipe is packed." : nextStep?.[1] ?? "Your treat is ready for the workshop basket.";
+  action.textContent = filled ? "Orders filled" : nextStep?.[0] ?? "Pack 1 serving";
+  action.disabled = filled;
   document.querySelector("#count").textContent = `${total} / ${goal.max}`;
   goal.value = total;
   document.querySelector("#basket").textContent = total >= goal.max
     ? `Ready for Santa’s workshop! ${total} servings packed.`
-    : Object.entries(recipes).map(([id, item]) => `${state.treats[id]} ${item.serving}`).join(" · ");
+    : Object.entries(recipes).map(([id, item]) => `${state.treats[id]}/${required[id]} ${item.serving}`).join(" · ");
   document.querySelector("#announcement").textContent = message;
   document.querySelector("#steps").replaceChildren(...recipe.steps.map(([label], index) => {
     const marker = document.createElement("li");
@@ -69,6 +117,7 @@ function render(message = "") {
     marker.setAttribute("aria-label", `${label}: ${marker.dataset.state}`);
     return marker;
   }));
+  renderOrders();
   for (const tab of tabs) tab.setAttribute("aria-pressed", String(tab.dataset.recipe === state.selected));
 }
 
@@ -93,9 +142,11 @@ action.addEventListener("click", () => {
   const recipe = recipes[id];
   let message;
   if (state.steps[id] === recipe.steps.length) {
+    const requests = guests.filter(([, ...wishList]) => wishList.includes(id));
+    const [recipient] = requests[state.treats[id]];
     state.steps[id] = 0;
     state.treats[id] += 1;
-    message = totalServings() === goal.max ? "Workshop basket ready!" : "One serving packed.";
+    message = totalServings() === goal.max ? "Workshop basket ready!" : `One serving packed for ${recipient}.`;
   } else {
     state.steps[id] += 1;
     message = recipe.steps[state.steps[id]]?.[1] ?? "Treat ready to pack.";
@@ -103,6 +154,7 @@ action.addEventListener("click", () => {
   sparkle.classList.remove("play");
   requestAnimationFrame(() => requestAnimationFrame(() => sparkle.classList.add("play")));
   update(message);
+  if (action.disabled) tabs.find(tab => tab.dataset.recipe === id).focus();
 });
 
 document.querySelector("#reset").addEventListener("click", () => {
