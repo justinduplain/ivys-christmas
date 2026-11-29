@@ -19,22 +19,20 @@
 </header>
 <section class="kitchen" aria-label="Ivy’s kitchen">
   <div class="scene" id="scene" data-recipe="cocoa" data-view="first">
-    <img class="kitchen-backdrop first-view" src="assets/ivy-first-person.webp" width="1672" height="941" alt="Ivy’s crocheted mittens frame the workbench from her point of view.">
+    <img class="kitchen-backdrop first-view" src="assets/ivy-first-person.webp" width="1672" height="941" alt="The kitchen shelf and prep counter from Ivy’s point of view.">
     <img class="kitchen-backdrop reverse-view" src="assets/ivy-across-the-counter.webp" width="1672" height="941" alt="Ivy faces you across the counter in her cardboard kitchen.">
     <div class="recipe-card">
       <h2 id="recipe-name">Marshmallow Cocoa</h2>
       <p id="instruction">Pour milk into Ivy’s mug.</p>
       <ol id="steps" aria-label="Recipe progress"></ol>
     </div>
-    <div class="workbench">
-      <div id="tools" class="tools" role="group" aria-label="Ingredients and tools" aria-describedby="grip-help"></div>
-      <button id="station" class="station" type="button" aria-label="Use held item at the prep area">
-        <span id="dish" aria-hidden="true"></span>
-        <span id="effects" aria-hidden="true"></span>
-      </button>
-    </div>
+    <div id="tools" class="tools" role="group" aria-label="Ingredients and tools on the shelf" aria-describedby="grip-help"></div>
+    <button id="station" class="station" type="button" aria-label="Use held item at the prep area">
+      <span id="dish" aria-hidden="true"></span>
+      <span id="effects" aria-hidden="true"></span>
+    </button>
     <p id="counter-note" class="counter-note"></p>
-    <p id="grip-help" class="sr-only">Drag an object onto the prep area, or select it and then select the prep area.</p>
+    <p id="grip-help" class="sr-only">Pick an item up from the shelf and drag it down to the prep area, or select the item and then select the prep area.</p>
   </div>
   <nav aria-label="Recipes">
     <button class="recipe" data-recipe="cocoa" aria-pressed="true"><span aria-hidden="true">☕</span> Cocoa</button>

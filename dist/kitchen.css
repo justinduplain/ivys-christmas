@@ -54,7 +54,6 @@ dialog::backdrop{background:#321b16aa}
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform .65s ease;
 }
 .scene::after {
   content: "";
@@ -65,7 +64,6 @@ dialog::backdrop{background:#321b16aa}
   pointer-events: none;
   animation: lantern 5s ease-in-out infinite alternate;
 }
-.scene[data-cooking] .kitchen-backdrop { transform: scale(1.021); }
 @keyframes lantern { 0%, 32% { opacity: .35; } 70%, 100% { opacity: .78; } }
 .recipe-card {
   position: absolute;
@@ -80,44 +78,23 @@ dialog::backdrop{background:#321b16aa}
   box-shadow: 0 .25rem .9rem #4e281547;
 }
 .recipe-card p { margin: .25rem 0 .5rem; }
-.workbench {
-  position: absolute;
-  z-index: 2;
-  inset: auto 3% 6%;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  grid-template-rows: 1fr;
-  align-items: end;
-}
 .tools {
-  grid-area: 1 / 1 / 2 / 4;
+  position: absolute;
+  z-index: 3;
+  inset: auto 11% var(--shelf-bottom, 63%);
   display: grid;
-  grid-template-columns: 1fr 1fr 2fr 1fr 1fr;
-  gap: clamp(.25rem, 1vw, .8rem);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: end;
+  gap: clamp(.18rem, 1vw, .8rem);
 }
-.ingredient:nth-child(3) { grid-column: 4; }
-.ingredient {
-  display: grid;
-  justify-items: center;
-  align-content: end;
-  gap: .3rem;
-  text-align: center;
-  background: #ffeed7;
-  border-color: #ad7448;
-  padding: .2rem .25rem .4rem;
-  box-shadow: 0 .25rem 0 #8b5036, 0 .4rem .7rem #4a271743;
-  min-width: 0;
-  min-height: 64px;
-  font-size: .88rem;
+.scene[data-view="reverse"] {
+  --shelf-bottom: 45%;
 }
-.ingredient[data-next="true"] {
-  border-color: #8e251d;
-  box-shadow: 0 .23rem 0 #8e251d, 0 0 0 3px #fff0bd, 0 .35rem .95rem #73402270;
-  background: #fff7df;
+.scene[data-view="reverse"] .tools {
+  inset-inline: 5%;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) 2.7fr repeat(2, minmax(0, 1fr));
 }
-.ingredient[aria-disabled="true"] { cursor: default; }
-.ingredient[aria-disabled="true"] .tool-art { opacity: .72; }
-.ingredient[data-next="true"]:active { transform: translateY(2px); }
+.scene[data-view="reverse"] .ingredient:nth-child(3) { grid-column: 4; }
 .tool-art,
 #dish,
 .moving-prop {
@@ -129,14 +106,15 @@ dialog::backdrop{background:#321b16aa}
 .tool-art { width: clamp(2rem, 5.4vw, 4.2rem); height: clamp(2rem, 5.4vw, 4.2rem); font-size: clamp(1.6rem, 4vw, 3rem); }
 .tool-art img, #dish img, .moving-prop img { width: 100%; height: 100%; object-fit: contain; }
 .station {
-  grid-area: 1 / 2 / 2 / 3;
-  justify-self: center;
-  position: relative;
+  position: absolute;
+  z-index: 2;
+  bottom: 8%;
+  left: 50%;
+  translate: -50%;
   display: grid;
   place-items: end center;
   width: clamp(5.5rem, 16vw, 11rem);
   height: clamp(5rem, 15vw, 10rem);
-  margin-bottom: .1rem;
   border-radius: 45%;
   background: radial-gradient(ellipse 46% 15% at 50% 88%, #63381f77, transparent);
 }
@@ -165,22 +143,11 @@ dialog::backdrop{background:#321b16aa}
   .scene { min-height: 490px; }
   .kitchen-backdrop { object-position: center bottom; }
   .recipe-card { max-width: calc(100% - 1.3rem); }
-  .workbench {
-    inset-inline: 2%;
-    grid-template-columns: 1fr;
-    grid-template-rows: auto auto;
-    gap: .35rem;
-  }
-  .tools { grid-area: 2 / 1; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .ingredient:nth-child(3) { grid-column: auto; }
-  .station { grid-area: 1 / 1; }
   .recipe span { display: block; margin: 0; }
   aside { flex-wrap: wrap; }
 }
 @media (prefers-reduced-motion: reduce) {
   .scene::after { animation: none; }
-  .kitchen-backdrop { transition: none; }
-  .scene[data-cooking] .kitchen-backdrop { transform: none; }
 }
 
 .paper-prop {
@@ -247,20 +214,24 @@ dialog::backdrop{background:#321b16aa}
 #camera { background: #ffefd6; }
 .scene[data-view="first"] .reverse-view,
 .scene[data-view="reverse"] .first-view { display: none; }
-.scene[data-view="first"] .workbench { inset-inline: 12%; bottom: 11%; }
 .scene[data-view="first"] .recipe-card { max-width: min(45%, 19rem); }
 .ingredient {
   position: relative;
+  display: grid;
+  align-content: end;
+  justify-items: center;
+  min-width: 0;
+  min-height: 44px;
+  text-align: center;
+  font-size: .88rem;
   touch-action: none;
   user-select: none;
   cursor: grab;
   background: transparent;
   border: 0;
   box-shadow: none;
-  padding: .15rem 0;
-  gap: .16rem;
+  padding: 0;
 }
-.ingredient[data-next="true"] { box-shadow: none; background: transparent; }
 .ingredient[aria-pressed="true"] .tool-art,
 .ingredient[data-next="true"] .tool-art {
   filter: drop-shadow(0 0 .18rem #fff6bb) drop-shadow(0 .22rem .2rem #4c251c95);
@@ -277,12 +248,16 @@ dialog::backdrop{background:#321b16aa}
 .ingredient[data-dragging="true"] .tool-label { visibility: hidden; }
 .ingredient:disabled { opacity: .54; cursor: default; }
 .tool-art {
-  width: clamp(2.8rem, 7vw, 6rem);
-  height: clamp(2.8rem, 7vw, 6rem);
+  width: clamp(2.5rem, 6vw, 4.8rem);
+  height: clamp(2.5rem, 6vw, 4.8rem);
   filter: drop-shadow(0 .33rem .24rem #4c251c88);
 }
 .tool-label {
-  display: block;
+  position: absolute;
+  top: calc(100% + .3rem);
+  left: 50%;
+  translate: -50%;
+  width: max-content;
   max-width: 100%;
   padding: .16rem .35rem;
   border-radius: .35rem;
@@ -293,7 +268,6 @@ dialog::backdrop{background:#321b16aa}
   padding: 0;
   border: 0;
   color: inherit;
-  align-self: end;
   cursor: default;
   min-height: 44px;
 }
@@ -308,14 +282,16 @@ dialog::backdrop{background:#321b16aa}
   background-color: #fff0bd55;
 }
 @media (max-width: 650px) {
-  .scene[data-view="first"] .workbench { inset-inline: 3%; bottom: 8%; }
   .scene[data-view="first"] .recipe-card { max-width: calc(100% - 1.3rem); }
-  .scene[data-view="first"] .kitchen-backdrop { object-fit: fill; }
   .tool-label { font-size: .78rem; }
+  .tools { inset-inline: 3%; }
+  .scene[data-view="reverse"] .tools { inset-inline: 2%; }
+  .scene[data-view="reverse"] .tool-label { padding-inline: .12rem; }
+  .station { bottom: 12%; }
 }
 
-.scene[data-view="first"] .ingredient[data-dragging="true"]::before,
-.scene[data-view="first"] .moving-prop::before {
+.ingredient[data-dragging="true"]::before,
+.moving-prop::before {
   content: "";
   position: absolute;
   width: clamp(3.4rem, 9vw, 7rem);
@@ -326,6 +302,13 @@ dialog::backdrop{background:#321b16aa}
   filter: drop-shadow(0 .3rem .3rem #4c251c73);
   pointer-events: none;
 }
-.scene[data-view="first"] .moving-prop img,
-.scene[data-view="first"] .moving-prop .paper-prop,
-.scene[data-view="first"] .ingredient[data-dragging="true"] .tool-art { position: relative; }
+.moving-prop img,
+.moving-prop .paper-prop,
+.ingredient[data-dragging="true"] .tool-art { position: relative; }
+
+.scene[data-view="reverse"] .ingredient[data-dragging="true"]::before,
+.scene[data-view="reverse"] .moving-prop::before {
+  left: auto;
+  right: 47%;
+  transform: scaleX(-1);
+}
