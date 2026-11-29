@@ -45,29 +45,51 @@ function startRoom() {
       ctx.fillRect(x, y, 2, 1);
     }
   });
-  const yarnTexture = texture((ctx) => {
-    ctx.fillStyle = "#e7d8c3";
-    ctx.fillRect(0, 0, 128, 128);
-    ctx.lineWidth = 2;
-    for (let y = 0; y < 144; y += 16) {
-      for (let x = -8; x < 144; x += 16) {
-        ctx.strokeStyle = "#9c765b";
-        ctx.beginPath();
-        ctx.ellipse(x + (y % 32) / 2, y, 3.8, 7, -.52, 0, Math.PI * 2);
-        ctx.stroke();
+  function crochetTexture(relief) {
+    return texture(ctx => {
+      ctx.fillStyle = relief ? "#7f7f7f" : "#c8c1b6";
+      ctx.fillRect(0, 0, 128, 128);
+      ctx.lineCap = "round";
+      for (let row = -1; row <= 16; row += 1) {
+        for (let col = -1; col <= 16; col += 1) {
+          const x = col * 8 + (row % 2) * 4;
+          const y = row * 8;
+          ctx.beginPath();
+          ctx.moveTo(x - 2.6,y - 2.3);
+          ctx.bezierCurveTo(x - 2.8,y + .4,x - .9,y + 1.8,x,y + 3.2);
+          ctx.bezierCurveTo(x + .8,y + 1.4,x + 2.7,y + .1,x + 2.5,y - 2.6);
+          ctx.strokeStyle = relief ? "#434343" : "#bcb4a8";
+          ctx.lineWidth = 4.0;
+          ctx.stroke();
+          ctx.strokeStyle = relief ? "#d3d3d3" : "#e7e1d8";
+          ctx.lineWidth = 2.75;
+          ctx.stroke();
+          ctx.strokeStyle = relief ? "#eeeeee" : "#f5efe8";
+          ctx.lineWidth = .6;
+          ctx.stroke();
+        }
       }
-    }
-  });
+    });
+  }
+  const yarnTexture = crochetTexture(false);
+  const yarnRelief = crochetTexture(true);
+  yarnRelief.colorSpace = T.NoColorSpace;
   const material = (color, map = null) => new T.MeshStandardMaterial({ color, map, roughness: .87 });
   const kraft = material("#cd9763", kraftTexture);
   const honey = material("#f6c28a", kraftTexture);
   const dark = material("#84503a", kraftTexture);
   const red = material("#a22c29", kraftTexture);
   const pine = material("#346246", kraftTexture);
-  const cream = material("#fff4de", yarnTexture);
-  const yarnRed = material("#d42b29", yarnTexture);
+  const yarn = (color, scale = .019) => new T.MeshStandardMaterial({
+    color, map:yarnTexture, bumpMap:yarnRelief, bumpScale:scale, roughness:1,
+  });
+  const cream = yarn("#fff8ed");
+  const yarnRed = yarn("#cf232a");
+  const scarfCream = yarn("#fff7ed", .013);
   const black = material("#2a211c");
-  const orange = material("#f89944", yarnTexture);
+  const orange = yarn("#ed8035",.012);
+  const bead = new T.MeshStandardMaterial({color:"#211c1b",roughness:.28});
+  const glint = material("#fff5de");
   const gold = material("#ffca70");
   const shine = new T.MeshStandardMaterial({ color:"#ffce82", emissive:"#ffae47", emissiveIntensity:.68 });
 
@@ -175,27 +197,102 @@ function startRoom() {
   ivy.rotation.y=Math.PI;
   const body = new T.Group();
   ivy.add(body);
-  ball(.40,cream,0,.57,0,body).scale.set(.91,1.08,.78);
-  ball(.375,cream,0,1.14,.022,body).scale.y=.93;
-  tube(.32,.37,.12,cream,0,1.38,.004,body);
-  const cap = mesh(new T.ConeGeometry(.324,.42,36),yarnRed,.022,1.64,0,body);
-  cap.rotation.z=-.14;
-  ball(.106,cream,.05,1.86,0,body);
-  tube(.245,.27,.105,yarnRed,0,.89,.02,body);
-  const scarf = box(.16,.32,.037,yarnRed,.18,.73,.30,body);
-  scarf.rotation.z=.19;
-  for (let i=0;i<3;i+=1) box(.125,.040,.010,cream,.18 + (i-1)*.014,.63+i*.065,.323,body).rotation.z=.19;
-  for (const x of [-.133,.133]) ball(.044,black,x,1.18,.352,body);
-  for (const y of [.45,.58,.71]) ball(.039,black,0,y,.302,body);
-  const carrot = mesh(new T.ConeGeometry(.056,.17,20),orange,0,1.105,.408,body);
-  carrot.rotation.x=Math.PI/2;
-  const feet = [-1,1].map(side => ball(.16,cream,.15*side,.16,.065,body));
+  ball(.405,cream,0,.56,0,body).scale.set(.85,1.02,.76);
+  ball(.389,cream,0,1.127,.025,body).scale.set(1,.91,.94);
+  const hat = new T.Group();
+  hat.position.set(0,1.365,.022);
+  hat.rotation.z=.13;
+  body.add(hat);
+  const capProfile = new T.SplineCurve([
+    [0,-.014],[.373,-.014],[.377,.035],[.352,.13],[.292,.235],
+    [.215,.326],[.122,.402],[.045,.45],[0,.458],
+  ].map(([x,y])=>new T.Vector2(x,y)));
+  mesh(new T.LatheGeometry(capProfile.getPoints(38),48),yarnRed,0,.003,0,hat).scale.z=.95;
+  const hatBrim = mesh(new T.TorusGeometry(.365,.065,18,48),cream,0,.021,0,hat);
+  hatBrim.rotation.x=Math.PI/2;
+  hatBrim.scale.set(1,.94,1.04);
+  ball(.108,cream,0,.465,0,hat).scale.set(1.03,.91,1);
+
+  const neckWrap = mesh(new T.TorusGeometry(.27,.069,14,40),yarnRed,0,.873,.012,body);
+  neckWrap.rotation.x=Math.PI/2;
+  neckWrap.scale.set(1,.9,.76);
+  const trimPath = new T.CatmullRomCurve3([
+    v(-.26,.887,.07),v(-.21,.898,.174),v(-.105,.900,.241),
+    v(.008,.875,.265),v(.132,.851,.255),v(.253,.848,.151),
+  ]);
+  mesh(new T.TubeGeometry(trimPath,24,.022,8,false),scarfCream,0,0,0,body);
+  addScarfTail([
+    v(.15,.87,.247),v(.21,.76,.286),v(.225,.64,.282),v(.213,.49,.248),v(.172,.32,.243),
+  ],.096,8);
+  addScarfTail([
+    v(.10,.859,.259),v(.074,.778,.306),v(.016,.70,.323),v(-.040,.61,.322),v(-.104,.54,.309),
+  ],.092,5);
+
+  function addScarfTail(points,width,stripes) {
+    const path = new T.CatmullRomCurve3(points);
+    const positions = [];
+    const uv = [];
+    const groups = [];
+    const segments = stripes * 4;
+    for (let i=0;i<segments;i+=1) {
+      const t=i/segments;
+      const next=(i+1)/segments;
+      const from=path.getPoint(t);
+      const to=path.getPoint(next);
+      const edges = [
+        [from.x-width/2,from.y,from.z,0,t], [from.x+width/2,from.y-.026,from.z+.012,1,t],
+        [to.x+width/2,to.y-.026,to.z+.012,1,next], [to.x-width/2,to.y,to.z,0,next],
+      ];
+      for (const index of [0,3,1,3,2,1]) {
+        const [x,y,z,u,w]=edges[index];
+        positions.push(x,y,z);
+        uv.push(u*.31,w);
+      }
+      groups.push(i*6);
+    }
+    const geometry=new T.BufferGeometry();
+    geometry.setAttribute("position",new T.Float32BufferAttribute(positions,3));
+    geometry.setAttribute("uv",new T.Float32BufferAttribute(uv,2));
+    geometry.computeVertexNormals();
+    for (const [index,start] of groups.entries()) geometry.addGroup(start,6,Math.floor(index/4)%2);
+    mesh(geometry,[yarnRed,scarfCream],0,0,0,body);
+    const end=path.getPoint(1);
+    for(let j=0;j<4;j+=1) {
+      const tassel=ball(.014,yarnRed,end.x + (j-1.5)*.023,end.y-.018-j*.006,end.z+.005,body);
+      tassel.scale.y=1.85;
+    }
+  }
+
+  for (const side of [-1,1]) {
+    const x = side * .143;
+    ball(.057,bead,x,1.155,.355,body).scale.set(1,1.05,.74);
+    ball(.011,glint,x-.014,1.175,.394,body);
+    const brow = new T.QuadraticBezierCurve3(
+      v(x-.051,1.252,.343),v(x,1.290,.349),v(x+.052,1.253,.343),
+    );
+    mesh(new T.TubeGeometry(brow,10,.011,8),black,0,0,0,body);
+  }
+  for (const [y,z] of [[.43,.289],[.555,.314],[.68,.30]]) {
+    ball(.039,bead,0,y,z,body).scale.z=.63;
+  }
+  const carrotProfile = [
+    [0,0],[.044,0],[.047,.018],[.039,.038],[.028,.061],[.015,.080],[0,.087],
+  ].map(([x,y])=>new T.Vector2(x,y));
+  const carrot = mesh(new T.LatheGeometry(carrotProfile,24),orange,0,1.076,.361,body);
+  carrot.rotation.x=Math.PI/2+.10;
+  const feet = [-1,1].map(side => {
+    const foot = ball(.155,cream,.16*side,.16,.059,body);
+    foot.scale.set(.89,1.16,1.15);
+    return foot;
+  });
   const arms = [-1,1].map(side => {
     const pivot = new T.Group();
     pivot.position.set(.30*side,.74,.01);
     body.add(pivot);
-    ball(.115,cream,.09*side,-.15,0,pivot).scale.set(.76,1.79,.76);
-    ball(.109,cream,.13*side,-.29,.014,pivot);
+    const mitten = ball(.119,cream,.097*side,-.184,.013,pivot);
+    mitten.scale.set(.83,1.69,.84);
+    mitten.rotation.z=side*.26;
+    ball(.048,cream,.035*side,-.23,.067,pivot).scale.y=1.15;
     return pivot;
   });
 
