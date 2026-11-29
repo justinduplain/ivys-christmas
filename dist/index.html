@@ -12,24 +12,29 @@
 <main>
 <header>
   <div><p class="location">Ivy’s Christmas</p><h1>Ivy’s Kitchen</h1></div>
+  <div class="game-status">
+  <button id="camera" class="quiet" type="button" aria-pressed="false">Watch Ivy</button>
   <div class="progress"><label for="goal">Workshop basket <strong id="count">0 / 28</strong></label><progress id="goal" max="28" value="0"></progress></div>
+</div>
 </header>
 <section class="kitchen" aria-label="Ivy’s kitchen">
-  <div class="scene" id="scene" data-recipe="cocoa">
-    <img class="kitchen-backdrop" src="assets/ivy-across-the-counter.webp" width="1672" height="941" alt="Ivy faces you across the counter in her cardboard kitchen.">
+  <div class="scene" id="scene" data-recipe="cocoa" data-view="first">
+    <img class="kitchen-backdrop first-view" src="assets/ivy-first-person.webp" width="1672" height="941" alt="Ivy’s crocheted mittens frame the workbench from her point of view.">
+    <img class="kitchen-backdrop reverse-view" src="assets/ivy-across-the-counter.webp" width="1672" height="941" alt="Ivy faces you across the counter in her cardboard kitchen.">
     <div class="recipe-card">
       <h2 id="recipe-name">Marshmallow Cocoa</h2>
       <p id="instruction">Pour milk into Ivy’s mug.</p>
       <ol id="steps" aria-label="Recipe progress"></ol>
     </div>
     <div class="workbench">
-      <div id="tools" class="tools" role="group" aria-label="Ingredients and tools"></div>
-      <div id="station" class="station" aria-hidden="true">
-        <span id="dish"></span>
-        <div id="effects"></div>
-      </div>
+      <div id="tools" class="tools" role="group" aria-label="Ingredients and tools" aria-describedby="grip-help"></div>
+      <button id="station" class="station" type="button" aria-label="Use held item at the prep area">
+        <span id="dish" aria-hidden="true"></span>
+        <span id="effects" aria-hidden="true"></span>
+      </button>
     </div>
     <p id="counter-note" class="counter-note"></p>
+    <p id="grip-help" class="sr-only">Drag an object onto the prep area, or select it and then select the prep area.</p>
   </div>
   <nav aria-label="Recipes">
     <button class="recipe" data-recipe="cocoa" aria-pressed="true"><span aria-hidden="true">☕</span> Cocoa</button>

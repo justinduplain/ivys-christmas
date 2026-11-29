@@ -68,7 +68,10 @@ const dish = document.querySelector("#dish");
 const effects = document.querySelector("#effects");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 let cooking = false;
-let draggedIndex = null;
+const camera = document.querySelector("#camera");
+const viewKey = "ivys-kitchen-camera";
+let heldIndex = null;
+let drag = null;
 const tabs = [...document.querySelectorAll(".recipe")];
 const resetButton = document.querySelector("#reset");
 const resetDialog = document.querySelector("#confirm-reset");
@@ -79,6 +82,7 @@ function newGame() {
 }
 
 try {
+  if (localStorage.getItem(viewKey) === "reverse") setView("reverse");
   const saved = JSON.parse(localStorage.getItem(storageKey));
   if (saved && Object.hasOwn(recipes, saved.selected)) {
     state.selected = saved.selected;
@@ -162,7 +166,7 @@ function update(message) {
 
 for (const tab of tabs) {
   tab.addEventListener("click", () => {
-    if (cooking) return;
+    if (cooking || drag) return;
     state.selected = tab.dataset.recipe;
     update(recipes[state.selected].name);
   });
@@ -190,53 +194,111 @@ function renderCounter(recipe, step, filled, message) {
   note.textContent = message.startsWith("One serving") || message === "Workshop basket ready!"
     ? message
     : filled ? "All orders packed for this recipe." : `Making a treat for ${nextGuest}`;
+  heldIndex = null;
+  station.dataset.held = "false";
   tools.replaceChildren(...[...recipe.steps, parcel].map(([name, , icon], index) => {
     const tool = document.createElement("button");
     tool.type = "button";
     tool.className = "ingredient";
-    const isNext = index === step && !filled;
-    tool.dataset.next = String(isNext);
-    tool.setAttribute("aria-disabled", String(!isNext));
-    tool.tabIndex = isNext ? 0 : -1;
-    tool.draggable = isNext;
+    tool.dataset.next = String(index === step && !filled);
+    tool.setAttribute("aria-pressed", "false");
+    tool.disabled = filled;
     const art = document.createElement("span");
     art.className = "tool-art";
     art.setAttribute("aria-hidden", "true");
     art.append(propArt(icon));
     const label = document.createElement("span");
+    label.className = "tool-label";
     label.textContent = name;
     tool.append(art, label);
-    tool.addEventListener("click", () => useTool(index, tool));
-    tool.addEventListener("dragstart", event => {
-      if (cooking || !isNext) {
-        event.preventDefault();
-        return;
-      }
-      draggedIndex = index;
-      event.dataTransfer.setData("text/plain", name);
-      event.dataTransfer.effectAllowed = "move";
-      station.classList.add("drop-target");
+    tool.addEventListener("pointerdown", event => startDrag(event, index, tool));
+    tool.addEventListener("pointermove", moveDrag);
+    tool.addEventListener("pointerup", finishDrag);
+    tool.addEventListener("pointercancel", cancelDrag);
+    tool.addEventListener("lostpointercapture", cancelDrag);
+    tool.addEventListener("click", event => {
+      if (cooking || (tool.dataset.released === "true" && event.detail > 0)) return;
+      holdItem(heldIndex === index ? null : index);
     });
-    tool.addEventListener("dragend", clearDrag);
     return tool;
   }));
 }
 
-function clearDrag() {
-  draggedIndex = null;
-  station.classList.remove("drop-target");
+function setView(view) {
+  scene.dataset.view = view;
+  camera.setAttribute("aria-pressed", String(view === "reverse"));
+  camera.textContent = view === "reverse" ? "See through Ivy’s eyes" : "Watch Ivy";
 }
 
-station.addEventListener("dragover", event => {
-  if (draggedIndex !== null) event.preventDefault();
+camera.addEventListener("click", () => {
+  if (drag) return;
+  const view = scene.dataset.view === "reverse" ? "first" : "reverse";
+  setView(view);
+  try {
+    localStorage.setItem(viewKey, view);
+  } catch {
+    // Camera switching also works without browser storage.
+  }
 });
 
-station.addEventListener("drop", event => {
-  if (draggedIndex === null) return;
-  event.preventDefault();
-  const index = draggedIndex;
-  clearDrag();
-  useTool(index, tools.children[index]);
+function holdItem(index) {
+  heldIndex = index;
+  station.dataset.held = String(index !== null);
+  for (const [position, tool] of [...tools.children].entries()) {
+    tool.setAttribute("aria-pressed", String(position === index));
+  }
+}
+
+function startDrag(event, index, tool) {
+  if (cooking || drag || !event.isPrimary || event.button !== 0) return;
+  tool.dataset.released = "false";
+  drag = {pointerId:event.pointerId, index, tool, x:event.clientX, y:event.clientY, moved:false};
+  tool.setPointerCapture(event.pointerId);
+}
+
+function isOverStation(event) {
+  const rect = station.getBoundingClientRect();
+  return event.clientX >= rect.left && event.clientX <= rect.right
+    && event.clientY >= rect.top && event.clientY <= rect.bottom;
+}
+
+function moveDrag(event) {
+  if (drag?.pointerId !== event.pointerId) return;
+  const x = event.clientX - drag.x;
+  const y = event.clientY - drag.y;
+  if (!drag.moved && Math.hypot(x, y) < 6) return;
+  drag.moved = true;
+  holdItem(drag.index);
+  drag.tool.dataset.dragging = "true";
+  drag.tool.style.translate = `${x}px ${y}px`;
+  station.classList.toggle("drop-target", isOverStation(event));
+}
+
+function cancelDrag(event) {
+  if (drag?.pointerId !== event.pointerId) return;
+  const {tool, moved} = drag;
+  drag = null;
+  tool.dataset.released = String(moved);
+  delete tool.dataset.dragging;
+  tool.style.translate = "";
+  station.classList.remove("drop-target");
+  if (moved) holdItem(null);
+}
+
+function finishDrag(event) {
+  if (drag?.pointerId !== event.pointerId) return;
+  const {index, tool, moved} = drag;
+  const dropped = moved && isOverStation(event);
+  cancelDrag(event);
+  if (dropped) useTool(index, tool);
+}
+
+station.addEventListener("click", () => {
+  if (heldIndex === null) {
+    document.querySelector("#announcement").textContent = "Pick up an ingredient or tool first.";
+    return;
+  }
+  useTool(heldIndex, tools.children[heldIndex]);
 });
 
 const motions = {
@@ -281,8 +343,17 @@ async function animateTool(icon, motion, color) {
 async function useTool(index, tool) {
   const id = state.selected;
   const recipe = recipes[id];
-  if (cooking || index !== state.steps[id] || state.treats[id] >= required[id]) return;
-  const keepFocus = document.activeElement === tool;
+  if (cooking || state.treats[id] >= required[id]) return;
+  if (index !== state.steps[id]) {
+    const name = (recipe.steps[state.steps[id]] ?? parcel)[0];
+    const message = `Try the highlighted item first: ${name}.`;
+    document.querySelector("#counter-note").textContent = message;
+    document.querySelector("#announcement").textContent = message;
+    holdItem(null);
+    return;
+  }
+  holdItem(null);
+  const keepFocus = document.activeElement === tool || document.activeElement === station;
   const [, , icon, motion, color] = [...recipe.steps, parcel][index];
   cooking = true;
   resetButton.disabled = true;
@@ -317,6 +388,7 @@ async function useTool(index, tool) {
 }
 
 resetButton.addEventListener("click", () => {
+  if (drag) return;
   resetDialog.returnValue = "cancel";
   resetDialog.showModal();
 });

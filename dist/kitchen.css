@@ -241,3 +241,91 @@ dialog::backdrop{background:#321b16aa}
   background: #94613e;
 }
 .scene[data-cooking="bake"] #dish { filter: drop-shadow(0 0 .95rem #ffaf50); }
+
+.game-status { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; }
+.game-status .progress { width: min(16rem, 100%); }
+#camera { background: #ffefd6; }
+.scene[data-view="first"] .reverse-view,
+.scene[data-view="reverse"] .first-view { display: none; }
+.scene[data-view="first"] .workbench { inset-inline: 12%; bottom: 11%; }
+.scene[data-view="first"] .recipe-card { max-width: min(45%, 19rem); }
+.ingredient {
+  position: relative;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: .15rem 0;
+  gap: .16rem;
+}
+.ingredient[data-next="true"] { box-shadow: none; background: transparent; }
+.ingredient[aria-pressed="true"] .tool-art,
+.ingredient[data-next="true"] .tool-art {
+  filter: drop-shadow(0 0 .18rem #fff6bb) drop-shadow(0 .22rem .2rem #4c251c95);
+}
+.ingredient[aria-pressed="true"] .tool-label,
+.ingredient[data-next="true"] .tool-label {
+  color: #fff7dc;
+  background: #7d2a21;
+}
+.ingredient[data-dragging="true"] {
+  z-index: 4;
+  cursor: grabbing;
+}
+.ingredient[data-dragging="true"] .tool-label { visibility: hidden; }
+.ingredient:disabled { opacity: .54; cursor: default; }
+.tool-art {
+  width: clamp(2.8rem, 7vw, 6rem);
+  height: clamp(2.8rem, 7vw, 6rem);
+  filter: drop-shadow(0 .33rem .24rem #4c251c88);
+}
+.tool-label {
+  display: block;
+  max-width: 100%;
+  padding: .16rem .35rem;
+  border-radius: .35rem;
+  background: #ffefd9ec;
+  line-height: 1.1;
+}
+.station {
+  padding: 0;
+  border: 0;
+  color: inherit;
+  align-self: end;
+  cursor: default;
+  min-height: 44px;
+}
+.station[data-held="true"] {
+  cursor: pointer;
+  outline: 2px dashed #fff4c3;
+  outline-offset: -.3rem;
+  background-color: #fff0bd29;
+}
+.station.drop-target {
+  outline: 3px solid #fff5bf;
+  background-color: #fff0bd55;
+}
+@media (max-width: 650px) {
+  .scene[data-view="first"] .workbench { inset-inline: 3%; bottom: 8%; }
+  .scene[data-view="first"] .recipe-card { max-width: calc(100% - 1.3rem); }
+  .scene[data-view="first"] .kitchen-backdrop { object-fit: fill; }
+  .tool-label { font-size: .78rem; }
+}
+
+.scene[data-view="first"] .ingredient[data-dragging="true"]::before,
+.scene[data-view="first"] .moving-prop::before {
+  content: "";
+  position: absolute;
+  width: clamp(3.4rem, 9vw, 7rem);
+  aspect-ratio: 1;
+  left: 47%;
+  top: 26%;
+  background: url("assets/ivy-grip.webp") center / contain no-repeat;
+  filter: drop-shadow(0 .3rem .3rem #4c251c73);
+  pointer-events: none;
+}
+.scene[data-view="first"] .moving-prop img,
+.scene[data-view="first"] .moving-prop .paper-prop,
+.scene[data-view="first"] .ingredient[data-dragging="true"] .tool-art { position: relative; }
