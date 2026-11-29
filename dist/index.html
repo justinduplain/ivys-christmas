@@ -7,6 +7,7 @@
 <meta name="description" content="Help Ivy make and pack treats for Santa’s workshop.">
 <link rel="stylesheet" href="kitchen.css">
 <script src="kitchen.js" defer></script>
+<script type="module" src="room.mjs"></script>
 </head>
 <body>
 <main>
@@ -18,6 +19,14 @@
 </div>
 </header>
 <section class="kitchen" aria-label="Ivy’s kitchen">
+  <div id="room" hidden>
+    <div id="room-viewport"></div>
+    <div id="room-markers" aria-label="Kitchen stations"></div>
+    <div class="room-controls">
+      <div><h2 id="room-title">Choose a recipe station</h2><p id="room-hint">Click the floor to walk or use WASD or the arrow keys.</p></div>
+      <div class="room-actions"><button id="room-action" hidden></button><button id="room-back" hidden>Walk around</button></div>
+    </div>
+  </div>
   <div class="scene" id="scene" data-recipe="cocoa" data-view="first">
     <img class="kitchen-backdrop first-view" src="assets/ivy-first-person.webp" width="1672" height="941" alt="The kitchen shelf and prep counter from Ivy’s point of view.">
     <img class="kitchen-backdrop reverse-view" src="assets/ivy-across-the-counter.webp" width="1672" height="941" alt="Ivy faces you across the counter in her cardboard kitchen.">

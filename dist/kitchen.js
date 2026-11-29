@@ -400,3 +400,20 @@ resetDialog.addEventListener("close", () => {
 resetDialog.addEventListener("cancel", () => { resetDialog.returnValue = "cancel"; });
 
 render();
+
+// Both kitchen views use the same recipes, basket, and save data.
+window.kitchenGame = {
+  recipes,
+  parcel,
+  current: () => ({
+    recipe: state.selected,
+    step: state.steps[state.selected],
+    filled: state.treats[state.selected] >= required[state.selected],
+  }),
+  select(id) {
+    if (cooking || !Object.hasOwn(recipes, id)) return;
+    state.selected = id;
+    update(recipes[id].name);
+  },
+  use: index => useTool(index, tools.children[index]),
+};
