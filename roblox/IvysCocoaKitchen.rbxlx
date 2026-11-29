@@ -1,0 +1,466 @@
+<?xml version='1.0' encoding='utf-8'?>
+<roblox version="4" xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd">
+  <External>null</External>
+  <External>nil</External>
+  <Item class="Workspace" referent="RBX0">
+    <Properties>
+      <string name="Name">Workspace</string>
+    </Properties>
+  </Item>
+  <Item class="ServerScriptService" referent="RBX1">
+    <Properties>
+      <string name="Name">ServerScriptService</string>
+    </Properties>
+    <Item class="Script" referent="RBX2">
+      <Properties>
+        <string name="Name">Cocoa Kitchen</string>
+        <bool name="Disabled">false</bool>
+        <ProtectedString name="Source">local Players = game:GetService("Players")
+local Lighting = game:GetService("Lighting")
+local TweenService = game:GetService("TweenService")
+
+local function rgb(r, g, b)
+    return Color3.fromRGB(r, g, b)
+end
+
+local kraft = rgb(177, 119, 74)
+local honey = rgb(211, 152, 94)
+local dark = rgb(112, 69, 46)
+local red = rgb(157, 35, 37)
+local green = rgb(47, 85, 60)
+local cream = rgb(250, 236, 213)
+local coal = rgb(35, 28, 28)
+local liquid = rgb(103, 51, 28)
+
+local kitchen = Instance.new("Model")
+kitchen.Name = "Ivy's Cardboard Kitchen"
+kitchen.Parent = workspace
+
+Lighting.ClockTime = 17.5
+Lighting.Brightness = 2.2
+Lighting.Ambient = rgb(119, 95, 83)
+Lighting.OutdoorAmbient = rgb(145, 125, 120)
+Lighting.GlobalShadows = true
+
+local function part(parent, name, size, cf, color, material, shape)
+    local object = Instance.new("Part")
+    object.Name = name
+    object.Size = size
+    object.CFrame = cf
+    object.Color = color
+    object.Material = material or Enum.Material.SmoothPlastic
+    object.Shape = shape or Enum.PartType.Block
+    object.Anchored = true
+    object.TopSurface = Enum.SurfaceType.Smooth
+    object.BottomSurface = Enum.SurfaceType.Smooth
+    object.Parent = parent
+    return object
+end
+
+local function board(name, size, x, y, z, color)
+    return part(kitchen, name, size, CFrame.new(x, y, z), color, Enum.Material.Wood)
+end
+
+board("Floor", Vector3.new(32, 1, 24), 0, -.55, 0, dark)
+for row = 0, 11 do
+    for column = 0, 7 do
+        board("Kraft floorboard", Vector3.new(3.98, .09, 1.97), -14 + column * 4, -.015, -11 + row * 2,
+            if (row + column) % 4 == 0 then honey else kraft)
+    end
+end
+board("Rear wall", Vector3.new(32, 14, .65), 0, 6.9, -11.9, kraft)
+for _, side in {-1, 1} do
+    board("Side wall", Vector3.new(.6, 14, 24), side * 15.8, 6.9, 0, kraft)
+end
+board("Front boundary", Vector3.new(32, 2.5, .55), 0, 1.2, 11.9, dark)
+board("Cocoa cabinet", Vector3.new(13, 3.1, 3.8), 0, 1.55, -7.5, red)
+board("Corrugated worktop", Vector3.new(13.4, .48, 4.15), 0, 3.33, -7.5, honey)
+board("Ingredient shelf", Vector3.new(12.4, .33, 1.85), 0, 5.12, -9.4, honey)
+board("Prep board", Vector3.new(4.15, .12, 1.9), 0, 3.63, -6.64, green)
+for x = -5, 5, 2 do
+    board("Paper cabinet face", Vector3.new(1.86, 2.3, .15), x, 1.6, -5.55, red)
+    local knob = part(kitchen, "Pearl knob", Vector3.new(.21, .21, .21), CFrame.new(x + .58, 2.24, -5.42), cream, nil, Enum.PartType.Ball)
+    knob.CanCollide = false
+end
+for i = 0, 52 do
+    local crimp = board("Cardboard edge", Vector3.new(.10, .16, .11), i * .25 - 6.5, 3.3, -5.37, dark)
+    crimp.CanCollide = false
+end
+local disk = CFrame.new(0, 9.2, -11.48) * CFrame.Angles(0, math.pi / 2, 0)
+part(kitchen, "Round green frame", Vector3.new(.25, 6.9, 6.9), disk, green, nil, Enum.PartType.Cylinder)
+part(kitchen, "Blue winter glass", Vector3.new(.28, 6.2, 6.2), disk + Vector3.new(0, 0, .13), rgb(99, 146, 199), Enum.Material.Glass, Enum.PartType.Cylinder)
+board("Window crossbar", Vector3.new(6.4, .18, .2), 0, 9.2, -11.13, green)
+board("Window upright", Vector3.new(.18, 6.4, .2), 0, 9.2, -11.13, green)
+for _, x in {-10, 10} do
+    board("Lantern hook", Vector3.new(.19, 2, .21), x, 10.2, -10.3, dark)
+    local lamp = part(kitchen, "Paper lantern", Vector3.new(1.1, 1.5, .9), CFrame.new(x, 8.8, -10.3), rgb(255, 190, 101), Enum.Material.Neon)
+    board("Lantern cap", Vector3.new(1.45, .19, 1.24), x, 9.58, -10.3, dark)
+    board("Lantern base", Vector3.new(1.45, .21, 1.24), x, 8, -10.3, dark)
+    local light = Instance.new("PointLight")
+    light.Brightness = 2.2
+    light.Range = 18
+    light.Color = rgb(255, 190, 124)
+    light.Parent = lamp
+end
+
+local spawn = Instance.new("SpawnLocation")
+spawn.Name = "Ivy's starting spot"
+spawn.Size = Vector3.new(4, .25, 4)
+spawn.CFrame = CFrame.lookAt(Vector3.new(0, .16, 6), Vector3.new(0, .16, -6))
+spawn.Transparency = 1
+spawn.Neutral = true
+spawn.Duration = 0
+spawn.Parent = kitchen
+
+local function dressIvy(character)
+    local humanoid = character:WaitForChild("Humanoid", 10)
+    local root = character:WaitForChild("HumanoidRootPart", 10)
+    local head = character:WaitForChild("Head", 10)
+    local torso = character:FindFirstChild("UpperTorso") or character:FindFirstChild("Torso")
+    if not humanoid or not root or not head or not torso or character:FindFirstChild("Ivy costume") then return end
+
+    for _, object in character:GetDescendants() do
+        if object:IsA("BasePart") or object:IsA("Decal") then object.Transparency = 1 end
+    end
+    humanoid.WalkSpeed = 10
+    humanoid.JumpPower = 0
+    humanoid.JumpHeight = 0
+    humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+    local costume = Instance.new("Model")
+    costume.Name = "Ivy costume"
+    costume.Parent = character
+
+    local function wear(anchor, name, size, offset, color, material)
+        local item = part(costume, name, size, anchor.CFrame * offset, color, material or Enum.Material.Fabric, Enum.PartType.Ball)
+        item.Massless = true
+        item.CanCollide = false
+        item.CanTouch = false
+        item.CanQuery = false
+        item.Anchored = false
+        local weld = Instance.new("WeldConstraint")
+        weld.Part0 = anchor
+        weld.Part1 = item
+        weld.Parent = item
+        return item
+    end
+    wear(torso, "Cream yarn body", Vector3.new(2.22, 2.11, 1.72), CFrame.new(0, -.22, 0), cream)
+    wear(head, "Cream yarn head", Vector3.new(2.25, 1.86, 1.82), CFrame.new(0, .10, -.02), cream)
+    wear(head, "Rolled cream brim", Vector3.new(2.39, .43, 1.93), CFrame.new(0, .73, -.035), cream)
+    wear(head, "Soft red hat", Vector3.new(1.92, 1.19, 1.56), CFrame.new(.09, 1.18, 0) * CFrame.Angles(0, 0, -.20), red)
+    wear(head, "Pom-pom", Vector3.new(.55, .50, .53), CFrame.new(.36, 1.70, .02), cream)
+    for _, side in {-1, 1} do
+        wear(head, "Bead eye", Vector3.new(.28, .29, .16), CFrame.new(side * .42, .17, -.86), coal, Enum.Material.SmoothPlastic)
+        wear(head, "Eye sparkle", Vector3.new(.057, .057, .035), CFrame.new(side * .42 - .04, .22, -.941), cream, Enum.Material.SmoothPlastic)
+    end
+    wear(head, "Carrot nose", Vector3.new(.24, .20, .34), CFrame.new(0, -.045, -.94), rgb(228, 117, 45))
+    wear(torso, "Scarf wrap", Vector3.new(1.61, .37, 1.30), CFrame.new(0, .62, -.025), red)
+    for _, side in {-1, 1} do
+        for stripe = 0, 5 do
+            wear(torso, "Scarf stripe", Vector3.new(.29, .22, .13),
+                CFrame.new(side * (.40 + stripe * .022), .52 - stripe * .16 + (if side == -1 then .1 else 0), -.809)
+                    * CFrame.Angles(0, 0, side * .23), if stripe % 2 == 0 then cream else red)
+        end
+        local armName = if side == -1 then "Left" else "Right"
+        local hand = character:FindFirstChild(armName .. "Hand") or character:FindFirstChild(armName .. " Arm")
+        local foot = character:FindFirstChild(armName .. "Foot") or character:FindFirstChild(armName .. " Leg")
+        if hand then wear(hand, armName .. " yarn mitten", Vector3.new(.69, .84, .67), CFrame.new(), cream) end
+        if foot then wear(foot, armName .. " yarn boot", Vector3.new(.87, .83, 1.03), CFrame.new(0, .08, -.08), cream) end
+    end
+    for index = 0, 2 do
+        wear(torso, "Coal button", Vector3.new(.20, .20, .14), CFrame.new(0, .29 - index * .34, -.87), coal, Enum.Material.SmoothPlastic)
+    end
+end
+
+local function playerAdded(player)
+    player.CharacterAppearanceLoaded:Connect(dressIvy)
+    if player.Character and player:HasAppearanceLoaded() then task.spawn(dressIvy,player.Character) end
+    player.CharacterAdded:Connect(function(character)
+        task.delay(4,function()
+            if character.Parent then dressIvy(character) end
+        end)
+    end)
+end
+Players.PlayerAdded:Connect(playerAdded)
+for _, player in Players:GetPlayers() do playerAdded(player) end
+
+local function prop(name, x, y, z, size, color, shape)
+    local object = part(kitchen,name,size,CFrame.new(x,y,z),color,nil,shape)
+    object.CanCollide = false
+    return object
+end
+
+local mug = prop("Cranberry mug", 0, 4.08, -6.63, Vector3.new(.93,.93,.93), red, Enum.PartType.Cylinder)
+mug.CFrame *= CFrame.Angles(0,0,math.pi/2)
+prop("Mug handle", .53, 4.09, -6.63, Vector3.new(.28,.5,.25), red, Enum.PartType.Ball)
+local fill = prop("Cocoa in the mug", 0, 4.547, -6.63, Vector3.new(.025,.80,.80), cream, Enum.PartType.Cylinder)
+fill.CFrame *= CFrame.Angles(0,0,math.pi/2)
+fill.Transparency = 1
+local toppings = {}
+for _, offset in {Vector3.new(-.14,0,-.13), Vector3.new(.16,0,-.09), Vector3.new(0,0,.17)} do
+    local marshmallow = prop("Marshmallow topping", 0,4.62,-6.63,Vector3.new(.21,.14,.22),cream)
+    marshmallow.Position += offset
+    marshmallow.Transparency = 1
+    table.insert(toppings,marshmallow)
+end
+
+local ingredients = {
+    {label="Milk pitcher", object=prop("Milk pitcher", -3.8,5.75,-9.41,Vector3.new(.80,1.05,.73),cream)},
+    {label="Cocoa spoon", object=prop("Cocoa spoon", -1.35,5.52,-9.41,Vector3.new(1.2,.44,.47),liquid,Enum.PartType.Ball)},
+    {label="Marshmallows", object=prop("Marshmallow bag", 1.35,5.73,-9.41,Vector3.new(.81,.92,.62),cream)},
+    {label="Workshop box", object=prop("Workshop box", 3.8,5.70,-9.41,Vector3.new(.98,.83,.75),honey)},
+}
+local instructions = {"Add milk", "Stir in cocoa", "Add marshmallows", "Pack Santa’s cocoa"}
+local function makePrompt(parent, action, text, key, distance)
+    local prompt = Instance.new("ProximityPrompt")
+    prompt.ActionText = action
+    prompt.ObjectText = text
+    prompt.KeyboardKeyCode = key
+    prompt.GamepadKeyCode = if key == Enum.KeyCode.Q then Enum.KeyCode.ButtonB else Enum.KeyCode.ButtonX
+    prompt.MaxActivationDistance = distance
+    prompt.RequiresLineOfSight = false
+    prompt.Parent = parent
+    return prompt
+end
+
+local marker = prop("Cocoa station",0,3.85,-5.40,Vector3.new(.3,.3,.3),cream)
+marker.Transparency = 1
+marker.CanQuery = false
+local entry = makePrompt(marker,"Make cocoa","Cocoa station",Enum.KeyCode.E,7)
+local exit = makePrompt(marker,"Step back","Cocoa station",Enum.KeyCode.Q,7)
+exit.Enabled = false
+local owner = nil
+local step = 1
+local busy = false
+local run = 0
+local movement = nil
+
+local function updatePrompts()
+    entry.Enabled = owner == nil
+    exit.Enabled = owner ~= nil and not busy
+    for index, item in ingredients do
+        item.prompt.Enabled = owner ~= nil and index == step and not busy
+    end
+end
+
+local function leave()
+    run += 1
+    if owner then owner:SetAttribute("CocoaCloseup", false) end
+    if movement and movement.Parent then
+        movement.WalkSpeed = 10
+        movement.AutoRotate = true
+    end
+    owner = nil
+    movement = nil
+    step = 1
+    busy = false
+    fill.Transparency = 1
+    for _, topping in toppings do topping.Transparency = 1 end
+    updatePrompts()
+end
+
+local function tween(object, cf, seconds)
+    local motion = TweenService:Create(object,TweenInfo.new(seconds,Enum.EasingStyle.Sine,Enum.EasingDirection.InOut),{CFrame=cf})
+    motion:Play()
+    motion.Completed:Wait()
+end
+
+local function useIngredient(player,index)
+    if player ~= owner or busy or step ~= index then return end
+    local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+    if not root or (root.Position - marker.Position).Magnitude &gt; 8 then return end
+    busy = true
+    updatePrompts()
+    local ticket = run
+    local item = ingredients[index]
+    local held = item.object:Clone()
+    held:ClearAllChildren()
+    held.Name = "Held " .. item.label
+    held.CanQuery = false
+    held.Parent = kitchen
+    item.object.Transparency = 1
+    local mitten = prop("Ivy’s right mitten",0,0,0,Vector3.new(.68,.73,.72),cream,Enum.PartType.Ball)
+    mitten.Material = Enum.Material.Fabric
+    mitten.CanQuery = false
+    local link = held:GetPropertyChangedSignal("CFrame"):Connect(function()
+        mitten.CFrame = held.CFrame * CFrame.new(.39,-.15,.20)
+    end)
+    mitten.CFrame = held.CFrame * CFrame.new(.39,-.15,.20)
+    local pose = CFrame.new(0,5.19,-6.63)
+    tween(held,pose,.50)
+    if ticket == run then
+        if index == 1 then
+            tween(held, pose * CFrame.Angles(0,0,-1.13),.30)
+            if ticket == run then fill.Color = cream; fill.Transparency = 0 end
+        elseif index == 2 then
+            for _, shift in {-.25,.25,-.19,.17} do
+                tween(held, pose + Vector3.new(shift,-.33,0),.12)
+                if ticket ~= run then break end
+            end
+            if ticket == run then fill.Color = liquid end
+        elseif index == 3 then
+            tween(held, pose * CFrame.Angles(0,0,-.9),.27)
+            if ticket == run then
+                for _, topping in toppings do topping.Transparency = 0 end
+            end
+        else
+            tween(held,pose + Vector3.new(1.8,.1,.65),.39)
+            if ticket == run then
+                player:SetAttribute("PackedCocoa",(player:GetAttribute("PackedCocoa") or 0)+1)
+                fill.Transparency = 1
+                for _, topping in toppings do topping.Transparency = 1 end
+            end
+        end
+    end
+    link:Disconnect()
+    held:Destroy()
+    mitten:Destroy()
+    item.object.Transparency = 0
+    if ticket ~= run then return end
+    step = if index == #ingredients then 1 else index + 1
+    player:SetAttribute("CocoaStep",step)
+    busy = false
+    updatePrompts()
+end
+
+for index, item in ingredients do
+    item.prompt = makePrompt(item.object,instructions[index],item.label,Enum.KeyCode.E,12)
+    item.prompt.Triggered:Connect(function(player) useIngredient(player,index) end)
+    local click = Instance.new("ClickDetector")
+    click.MaxActivationDistance = 12
+    click.Parent = item.object
+    click.MouseClick:Connect(function(player) useIngredient(player,index) end)
+end
+entry.Triggered:Connect(function(player)
+    if owner then return end
+    local character = player.Character
+    local root = character and character:FindFirstChild("HumanoidRootPart")
+    local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+    if not root or not humanoid or (root.Position - marker.Position).Magnitude &gt; 8 then return end
+    owner = player
+    movement = humanoid
+    humanoid.WalkSpeed = 0
+    humanoid.AutoRotate = false
+    root.CFrame = CFrame.lookAt(Vector3.new(0,root.Position.Y,-3.88),Vector3.new(0,root.Position.Y,-6.63))
+    player:SetAttribute("CocoaStep",1)
+    player:SetAttribute("CocoaCloseup",true)
+    updatePrompts()
+end)
+exit.Triggered:Connect(function(player)
+    if player == owner and not busy then leave() end
+end)
+Players.PlayerRemoving:Connect(function(player)
+    if player == owner then leave() end
+end)
+local function watchRespawn(player)
+    player.CharacterRemoving:Connect(function()
+        if player == owner then leave() end
+    end)
+end
+Players.PlayerAdded:Connect(watchRespawn)
+for _, player in Players:GetPlayers() do watchRespawn(player) end
+updatePrompts()
+</ProtectedString>
+      </Properties>
+    </Item>
+  </Item>
+  <Item class="StarterPlayer" referent="RBX3">
+    <Properties>
+      <string name="Name">StarterPlayer</string>
+    </Properties>
+    <Item class="StarterPlayerScripts" referent="RBX4">
+      <Properties>
+        <string name="Name">StarterPlayerScripts</string>
+      </Properties>
+      <Item class="LocalScript" referent="RBX5">
+        <Properties>
+          <string name="Name">Cocoa Camera</string>
+          <bool name="Disabled">false</bool>
+          <ProtectedString name="Source">local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+
+local player = Players.LocalPlayer
+local gui = Instance.new("ScreenGui")
+gui.Name = "Cocoa playtest"
+gui.ResetOnSpawn = false
+gui.Parent = player:WaitForChild("PlayerGui")
+
+local card = Instance.new("Frame")
+card.Size = UDim2.new(1,-32,0,110)
+card.Position = UDim2.new(.5,0,0,16)
+card.AnchorPoint = Vector2.new(.5,0)
+card.BackgroundColor3 = Color3.fromRGB(255,239,216)
+card.Parent = gui
+local maxSize = Instance.new("UISizeConstraint")
+maxSize.MaxSize = Vector2.new(480,110)
+maxSize.Parent = card
+local round = Instance.new("UICorner")
+round.CornerRadius = UDim.new(0,13)
+round.Parent = card
+
+local function label(y,height,text,size,color,font)
+    local widget = Instance.new("TextLabel")
+    widget.Position = UDim2.fromOffset(14,y)
+    widget.Size = UDim2.new(1,-28,0,height)
+    widget.BackgroundTransparency = 1
+    widget.TextXAlignment = Enum.TextXAlignment.Left
+    widget.TextWrapped = true
+    widget.Font = font
+    widget.TextColor3 = color
+    widget.TextSize = size
+    widget.Text = text
+    widget.Parent = card
+    return widget
+end
+
+local ink = Color3.fromRGB(68,41,32)
+local title = label(8,30,"Ivy’s Christmas Kitchen",22,Color3.fromRGB(146,41,37),Enum.Font.GothamBold)
+local hint = label(41,37,"",15,ink,Enum.Font.Gotham)
+local basket = label(81,21,"",14,Color3.fromRGB(48,85,54),Enum.Font.GothamBold)
+local hints = {
+    "Use the milk pitcher on the shelf to pour the milk.",
+    "Use the cocoa spoon to stir Ivy’s mug.",
+    "Add the marshmallows from the shelf.",
+    "Use the workshop box to pack Santa’s cocoa.",
+}
+local shot = CFrame.lookAt(Vector3.new(8.4,7.7,-8.6),Vector3.new(0,3.85,-6.35))
+local cameraTween = nil
+
+local function update()
+    local close = player:GetAttribute("CocoaCloseup") == true
+    local step = player:GetAttribute("CocoaStep") or 1
+    title.Text = if close then "Marshmallow cocoa" else "Ivy’s Christmas Kitchen"
+    hint.Text = if close then hints[step] else "Walk to the red counter and press E at the cocoa station."
+    basket.Text = string.format("Workshop basket: %d cocoa",player:GetAttribute("PackedCocoa") or 0)
+end
+
+local function updateCamera()
+    local camera = workspace.CurrentCamera
+    if not camera then return end
+    if cameraTween then cameraTween:Cancel(); cameraTween = nil end
+    if player:GetAttribute("CocoaCloseup") == true then
+        camera.CameraType = Enum.CameraType.Scriptable
+        cameraTween = TweenService:Create(camera,TweenInfo.new(.56,Enum.EasingStyle.Sine,Enum.EasingDirection.Out),
+            {CFrame=shot,FieldOfView=49})
+        cameraTween:Play()
+    else
+        local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+        if humanoid then camera.CameraSubject = humanoid end
+        camera.FieldOfView = 70
+        camera.CameraType = Enum.CameraType.Custom
+    end
+    update()
+end
+
+player:GetAttributeChangedSignal("CocoaCloseup"):Connect(updateCamera)
+player:GetAttributeChangedSignal("CocoaStep"):Connect(update)
+player:GetAttributeChangedSignal("PackedCocoa"):Connect(update)
+player.CharacterAdded:Connect(function()
+    task.defer(updateCamera)
+end)
+updateCamera()
+</ProtectedString>
+        </Properties>
+      </Item>
+    </Item>
+  </Item>
+</roblox>
